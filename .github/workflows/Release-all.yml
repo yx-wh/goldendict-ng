@@ -13,6 +13,7 @@ on:
       - dev
       - master
       - experimental
+      - macos12-qt69
     paths-ignore:
       - 'docs/**'
       - "howto/**"
@@ -26,8 +27,10 @@ jobs:
     strategy:
       matrix:
         os: [macos-15,macos-15-intel]
-        # Qt 6.12 LTS (also fixes the tray icon crash on macOS 27 that 6.8/6.10 lack)
-        qt_ver: [ 6.12.0 ]
+        # Qt 6.9.3 is the last Qt release that still supports macOS 12.
+        # Keep the aqtinstall pin below: it is required by the Windows 6.12 job
+        # and also works for 6.9.3.
+        qt_ver: [ 6.9.3 ]
     steps:
       - uses: actions/checkout@v6
         with:
