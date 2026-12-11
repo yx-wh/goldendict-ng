@@ -210,7 +210,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates git curl tar gzip cmake pkg-config \
+            ca-certificates git curl tar gzip cmake pkg-config file \
             build-essential ninja-build ccache dpkg-dev fakeroot \
             libvorbis-dev zlib1g-dev libhunspell-dev x11proto-record-dev \
             libxtst-dev liblzo2-dev libbz2-dev \
