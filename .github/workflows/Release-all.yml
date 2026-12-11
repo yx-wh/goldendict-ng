@@ -203,14 +203,14 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
     steps:
-      - uses: actions/checkout@v6
-        with:
-          submodules: true
       - name: Install dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --fix-missing \
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl tar gzip cmake pkg-config \
             build-essential ninja-build ccache dpkg-dev fakeroot \
             libvorbis-dev zlib1g-dev libhunspell-dev x11proto-record-dev \
             libxtst-dev liblzo2-dev libbz2-dev \
@@ -220,10 +220,13 @@ jobs:
             qt6-5compat-dev qt6-base-dev qt6-multimedia-dev \
             qt6-speech-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools \
             qt6-webchannel-dev libtomlplusplus-dev qt6-webengine-dev
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ${{ runner.os }}-ubuntu-amd64
+          key: ${{ runner.os }}-debian-trixie-amd64
       - name: Build
         run: |
           mkdir build_dir
