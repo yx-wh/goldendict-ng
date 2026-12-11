@@ -24,8 +24,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-15]
-        # Qt 6.9.3 is the last Qt release that still supports macOS 12.
+        os: [macos-15-intel]
+        # Intel-only build for macOS 12. Qt 6.9.3 is the last Qt release
+        # that still supports macOS 12.
         qt_ver: [ 6.9.3 ]
     steps:
       - uses: actions/checkout@v6
