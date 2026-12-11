@@ -236,6 +236,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCPACK_PACKAGE_FILE_NAME="GoldenDict-ng-$(xargs < VERSION)-Debian-trixie-amd64" \
             -DWITH_TTS=OFF
           cmake --build build_dir
       - name: Package
@@ -244,7 +245,59 @@ jobs:
           cpack -G DEB --verbose
       - uses: actions/upload-artifact@v7
         with:
-          name: Debian-amd64
+          name: Debian-trixie-amd64
+          if-no-files-found: error
+          retention-days: 7
+          archive: false
+          path: 'build_dir/*.deb'
+
+  build_Linux_forky:
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:forky
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl tar gzip cmake pkg-config file \
+            build-essential ninja-build ccache dpkg-dev fakeroot \
+            libvorbis-dev zlib1g-dev libhunspell-dev x11proto-record-dev \
+            libxtst-dev liblzo2-dev libbz2-dev \
+            libavutil-dev libavformat-dev libeb16-dev \
+            libzstd-dev libxkbcommon-dev \
+            libxapian-dev libzim-dev libopencc-dev libfmt-dev \
+            qt6-5compat-dev qt6-base-dev qt6-multimedia-dev \
+            qt6-speech-dev qt6-svg-dev qt6-tools-dev qt6-tools-dev-tools \
+            qt6-webchannel-dev libtomlplusplus-dev qt6-webengine-dev
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: ${{ runner.os }}-debian-forky-amd64
+      - name: Build
+        run: |
+          mkdir build_dir
+          cmake -S . -B build_dir \
+            -G Ninja \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCPACK_PACKAGE_FILE_NAME="GoldenDict-ng-$(xargs < VERSION)-Debian-forky-amd64" \
+            -DWITH_TTS=OFF
+          cmake --build build_dir
+      - name: Package
+        run: |
+          cd build_dir
+          cpack -G DEB --verbose
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Debian-forky-amd64
           if-no-files-found: error
           retention-days: 7
           archive: false
@@ -369,7 +422,7 @@ jobs:
           path: ./changelog.txt
 
   publish:
-    needs: [build_macOS, build_Windows, build_Linux, generate_other_staffs]
+    needs: [build_macOS, build_Windows, build_Linux, build_Linux_forky, generate_other_staffs]
     permissions:
       contents: write
     runs-on: ubuntu-24.04
