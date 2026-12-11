@@ -23,8 +23,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [macos-15,macos-15-intel]
-        # Qt 6.9.3 is the last Qt release that still supports macOS 12.
+        os: [macos-15-intel]
+        # Intel-only build for macOS 12. Qt 6.9.3 is the last Qt release
+        # that still supports macOS 12.
         # Keep the aqtinstall pin below: it is required by the Windows 6.12 job
         # and also works for 6.9.3.
         qt_ver: [ 6.9.3 ]
