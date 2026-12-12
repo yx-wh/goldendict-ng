@@ -77,7 +77,7 @@ jobs:
             -G Ninja \
             -DWITH_FFMPEG_PLAYER=OFF \
             -DWITH_ZIM=OFF \
-            -DWITH_QT_MULTIMEDIA=OFF \
+            -DWITH_QT_MULTIMEDIA=ON \
             -DWITH_TTS=OFF \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_OSX_DEPLOYMENT_TARGET="12.0"
