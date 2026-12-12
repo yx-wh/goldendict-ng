@@ -118,7 +118,7 @@ jobs:
           APP="./build_dir/redist/GoldenDict-ng.app"
           fail=0
           while IFS= read -r -d '' f; do
-            minos=$(vtool -show-build "$f" 2>/dev/null | awk '/minos:/ {print $2; exit}')
+            minos=$(xcrun vtool -show-build "$f" 2>/dev/null | awk '/minos/ {print $2; exit}')
             [ -z "$minos" ] && continue
             case "$minos" in
               10.*|11.*|12.*) ;;
