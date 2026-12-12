@@ -1,5 +1,12 @@
-set(ENV{PATH} "$ENV{PATH}:/usr/local/bin/:/opt/homebrew/bin") # add brew command into PATH
-target_include_directories(${GOLDENDICT} PRIVATE /usr/local/include /opt/homebrew/include)
+set(ENV{PATH} "$ENV{PATH}:/opt/local/bin:/usr/local/bin:/opt/homebrew/bin")
+target_include_directories(${GOLDENDICT} PRIVATE /opt/local/include /usr/local/include /opt/homebrew/include)
+
+list(PREPEND CMAKE_PREFIX_PATH "/opt/local")
+if (DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
+    set(ENV{PKG_CONFIG_PATH} "/opt/local/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+else ()
+    set(ENV{PKG_CONFIG_PATH} "/opt/local/lib/pkgconfig")
+endif ()
 
 find_library(CARBON_LIBRARY Carbon REQUIRED) # for accessibility API
 find_library(APPKIT_LIBRARY AppKit REQUIRED) # for Dock and application activation policy
@@ -14,28 +21,6 @@ endif ()
 if (WITH_FFMPEG_PLAYER)
     list(APPEND Optional_Pkgs "libavcodec;libavformat;libavutil;libswresample")
     list(APPEND Optional_Pkgs "libsharpyuv;libwebp;libjxl_cms") # transitive dependencies that macdeployqt cannot find.
-endif ()
-
-if (WITH_ZIM)
-    # ICU from homebrew is "key-only", we need to manually prioritize it -> see `brew info icu4c`
-    # And we needs to find the correct one if multiple versions co exists.
-    execute_process(
-            COMMAND sh -c [=[brew --prefix $(brew deps libzim | grep icu4c)]=]
-            OUTPUT_VARIABLE ICU_REQUIRED_BY_ZIM_PREFIX
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-            COMMAND_ERROR_IS_FATAL ANY)
-    message(STATUS "Found correct homebrew icu path -> ${ICU_REQUIRED_BY_ZIM_PREFIX}")
-    set(ENV{PKG_CONFIG_PATH} "$ENV{PKG_CONFIG_PATH}:${ICU_REQUIRED_BY_ZIM_PREFIX}/lib/pkgconfig")
-    message(STATUS "Updated pkg_config_path -> $ENV{PKG_CONFIG_PATH}")
-
-    # icu4c as a transitive dependency of libzim may not be automatically copied
-    # into the app bundle. Keep these as a CMake list; Package_macOS.cmake copies
-    # them into the bundle before allowing macdeployqt to rewrite install names.
-    set(BREW_ICU_ADDITIONAL_DYLIBS
-            "${ICU_REQUIRED_BY_ZIM_PREFIX}/lib/libicudata.dylib"
-            "${ICU_REQUIRED_BY_ZIM_PREFIX}/lib/libicui18n.dylib"
-            "${ICU_REQUIRED_BY_ZIM_PREFIX}/lib/libicuuc.dylib")
-    message(STATUS "Additional ICU `.dylib`s -> ${BREW_ICU_ADDITIONAL_DYLIBS}")
 endif ()
 
 pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET
