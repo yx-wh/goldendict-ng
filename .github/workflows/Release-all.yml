@@ -37,25 +37,39 @@ jobs:
       - uses: actions/checkout@v6
         with:
           submodules: true
+      - name: Setup MacPorts
+        uses: melusina-org/setup-macports@v1
+        id: macports
       - name: Install dependencies
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
-          HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: |
-          brew install \
+          sudo port -b -N install \
             bzip2 \
+            cmake \
             create-dmg \
             hunspell \
-            libiconv \
+            libfmt12 \
             libogg \
             libvorbis \
-            libzim \
+            lzo2 \
             lzip \
+            ninja \
             opencc \
-            fmt \
-            ffmpeg@6 \
-            tomlplusplus \
-            xapian || true
+            pkgconf \
+            xapian-core \
+            xz \
+            zlib
+          sudo mkdir -p /opt/local/include/toml++ /opt/local/lib/pkgconfig
+          curl -fsSL https://github.com/marzer/tomlplusplus/releases/download/v3.4.0/toml.hpp \
+            | sudo tee /opt/local/include/toml++/toml.hpp >/dev/null
+          printf '%s\n' \
+            'prefix=/opt/local' \
+            'includedir=${prefix}/include' \
+            'Name: tomlplusplus' \
+            'Description: Header-only TOML parser and serializer' \
+            'Version: 3.4.0' \
+            'Cflags: -I${includedir}' \
+            'Libs:' \
+            | sudo tee /opt/local/lib/pkgconfig/tomlplusplus.pc >/dev/null
       - name: ccache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -72,12 +86,14 @@ jobs:
       - name: Build
         run: |
           mkdir build_dir
-          export PKG_CONFIG_PATH="`brew --prefix ffmpeg@6`/lib/pkgconfig:$PKG_CONFIG_PATH"
+          export PKG_CONFIG_PATH="/opt/local/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+          export CMAKE_PREFIX_PATH="/opt/local${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake -S . -B build_dir \
             -G Ninja \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
-            -DWITH_FFMPEG_PLAYER=ON \
+            -DWITH_FFMPEG_PLAYER=OFF \
+            -DWITH_ZIM=OFF \
             -DWITH_QT_MULTIMEDIA=OFF \
             -DWITH_TTS=OFF \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
