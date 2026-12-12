@@ -62,12 +62,18 @@ jobs:
       - name: Build and install libzim
         run: |
           set -euo pipefail
+          export MACOSX_DEPLOYMENT_TARGET=12.0
           curl -fsSL https://github.com/openzim/libzim/archive/refs/tags/9.8.2.tar.gz -o libzim.tar.gz
           echo '38f8e2139a089f00196f288f52f2d0677a6becc218f380b54ca70b6f162398bd  libzim.tar.gz' | shasum -a 256 -c -
           tar xzf libzim.tar.gz
-          meson setup libzim-build libzim-9.8.2 --prefix=/opt/local -Ddefault_library=shared
+          meson setup libzim-build libzim-9.8.2 --prefix=/opt/local -Ddefault_library=shared \
+            -Dc_args=-mmacosx-version-min=12.0 \
+            -Dcpp_args=-mmacosx-version-min=12.0 \
+            -Dc_link_args=-mmacosx-version-min=12.0 \
+            -Dcpp_link_args=-mmacosx-version-min=12.0
           meson compile -C libzim-build
           sudo meson install -C libzim-build
+          otool -l /opt/local/lib/libzim.9.dylib | grep -A4 LC_BUILD_VERSION || true
       - uses: jurplel/install-qt-action@v4.5.0
         with:
           version: ${{ matrix.qt_ver }}
