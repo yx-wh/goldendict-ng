@@ -118,7 +118,7 @@ jobs:
           APP="./build_dir/redist/GoldenDict-ng.app"
           fail=0
           while IFS= read -r -d '' f; do
-            minos=$(xcrun vtool -show-build "$f" 2>/dev/null | awk '/minos/ {print $2; exit}')
+            minos=$(xcrun vtool -show-build "$f" 2>/dev/null | awk '/minos/ {print $2; exit}' || true)
             if [ -z "$minos" ]; then
               continue
             fi
@@ -126,7 +126,7 @@ jobs:
               10.*|11.*|12.*) ;;
               *) echo "::warning::$f has minos $minos (MacPorts binary)" ;;
             esac
-            if strings "$f" | grep -q '__from_native_exception_pointer'; then
+            if strings "$f" | grep -F '__from_native_exception_pointer' >/dev/null; then
               echo "::error::$f references a libc++ symbol unavailable on macOS 12"
               fail=1
             fi
