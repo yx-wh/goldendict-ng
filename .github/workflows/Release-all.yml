@@ -24,6 +24,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
     strategy:
       matrix:
         os: [macos-15-intel]
@@ -41,7 +42,7 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: |
-          brew install --force --overwrite \
+          brew install \
             bzip2 \
             create-dmg \
             hunspell \
@@ -50,7 +51,6 @@ jobs:
             libvorbis \
             libzim \
             lzip \
-            ccache \
             opencc \
             fmt \
             ffmpeg@6 \
