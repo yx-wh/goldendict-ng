@@ -28,6 +28,7 @@ pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET
         liblzma
         lzo2
         opencc
+        fmt
         tomlplusplus
         vorbis # .ogg
         vorbisfile
@@ -38,8 +39,7 @@ pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET
 
 find_package(Iconv REQUIRED)
 find_package(BZip2 REQUIRED)
-find_package(fmt REQUIRED)
-target_link_libraries(${GOLDENDICT} PRIVATE PkgConfig::DEPS BZip2::BZip2 Iconv::Iconv fmt::fmt)
+target_link_libraries(${GOLDENDICT} PRIVATE PkgConfig::DEPS BZip2::BZip2 Iconv::Iconv)
 
 if (WITH_EPWING_SUPPORT)
     # Use the bundled eb source (CMake build, no autotools) instead of a
