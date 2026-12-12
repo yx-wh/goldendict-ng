@@ -1,7 +1,16 @@
 set(ENV{PATH} "$ENV{PATH}:/opt/local/bin:/usr/local/bin:/opt/homebrew/bin")
-target_include_directories(${GOLDENDICT} PRIVATE /opt/local/include /usr/local/include /opt/homebrew/include)
+file(GLOB GD_MACPORTS_FMT_PKGCONFIG_DIRS "/opt/local/lib/libfmt*/pkgconfig")
+file(GLOB GD_MACPORTS_FMT_INCLUDE_DIRS "/opt/local/include/libfmt*")
+target_include_directories(${GOLDENDICT} PRIVATE
+        /opt/local/include /usr/local/include /opt/homebrew/include
+        ${GD_MACPORTS_FMT_INCLUDE_DIRS})
 
 list(PREPEND CMAKE_PREFIX_PATH "/opt/local")
+foreach (fmt_pc_dir IN LISTS GD_MACPORTS_FMT_PKGCONFIG_DIRS)
+    get_filename_component(fmt_prefix "${fmt_pc_dir}" DIRECTORY)
+    list(APPEND CMAKE_PREFIX_PATH "${fmt_prefix}")
+    set(ENV{PKG_CONFIG_PATH} "$ENV{PKG_CONFIG_PATH}:${fmt_pc_dir}")
+endforeach ()
 if (DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
     set(ENV{PKG_CONFIG_PATH} "/opt/local/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
 else ()
