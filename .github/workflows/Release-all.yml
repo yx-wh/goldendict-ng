@@ -43,8 +43,8 @@ jobs:
       - name: Install dependencies
         run: |
           for p in \
-            bzip2 create-dmg hunspell libfmt12 libogg libvorbis \
-            lzo2 lzip opencc pkgconf xapian-core xz zlib; do
+            bzip2 create-dmg hunspell icu4c libfmt12 libogg libvorbis \
+            lzo2 lzip meson opencc pkgconf xapian-core xz zlib zstd; do
             sudo port -b -N install "$p" || sudo port -N install "$p"
           done
           sudo mkdir -p /opt/local/include/toml++ /opt/local/lib/pkgconfig
@@ -59,6 +59,15 @@ jobs:
             'Cflags: -I${includedir}' \
             'Libs:' \
             | sudo tee /opt/local/lib/pkgconfig/tomlplusplus.pc >/dev/null
+      - name: Build and install libzim
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/openzim/libzim/archive/refs/tags/9.8.2.tar.gz -o libzim.tar.gz
+          echo '38f8e2139a089f00196f288f52f2d0677a6becc218f380b54ca70b6f162398bd  libzim.tar.gz' | shasum -a 256 -c -
+          tar xzf libzim.tar.gz
+          meson setup libzim-build libzim-9.8.2 --prefix=/opt/local -Ddefault_library=shared
+          meson compile -C libzim-build
+          sudo meson install -C libzim-build
       - uses: jurplel/install-qt-action@v4.5.0
         with:
           version: ${{ matrix.qt_ver }}
@@ -76,7 +85,6 @@ jobs:
           cmake -S . -B build_dir \
             -G Ninja \
             -DWITH_FFMPEG_PLAYER=OFF \
-            -DWITH_ZIM=OFF \
             -DWITH_QT_MULTIMEDIA=ON \
             -DWITH_TTS=OFF \
             -DCMAKE_BUILD_TYPE=RelWithDebInfo \
