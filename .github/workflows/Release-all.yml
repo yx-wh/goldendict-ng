@@ -59,10 +59,6 @@ jobs:
             'Cflags: -I${includedir}' \
             'Libs:' \
             | sudo tee /opt/local/lib/pkgconfig/tomlplusplus.pc >/dev/null
-      - name: ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.qt_ver }}
       - uses: jurplel/install-qt-action@v4.5.0
         with:
           version: ${{ matrix.qt_ver }}
@@ -79,8 +75,6 @@ jobs:
           export CMAKE_PREFIX_PATH="/opt/local${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
           cmake -S . -B build_dir \
             -G Ninja \
-            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
-            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
             -DWITH_FFMPEG_PLAYER=OFF \
             -DWITH_ZIM=OFF \
             -DWITH_QT_MULTIMEDIA=OFF \
