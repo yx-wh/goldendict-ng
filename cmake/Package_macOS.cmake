@@ -77,7 +77,9 @@ qt_generate_deploy_script(
 install(TARGETS ${GOLDENDICT} BUNDLE DESTINATION "${Assembling_Dir}")
 install(FILES ${qm_files} DESTINATION "${Redistributable_APP}/Contents/MacOS/locale")
 
-if (IS_READABLE "/opt/homebrew/share/opencc/")
+if (IS_READABLE "/opt/local/share/opencc/")
+    set(OPENCC_DATA_PATH "/opt/local/share/opencc/" CACHE PATH "opencc's data path")
+elseif (IS_READABLE "/opt/homebrew/share/opencc/")
     set(OPENCC_DATA_PATH "/opt/homebrew/share/opencc/" CACHE PATH "opencc's data path")
 elseif (IS_READABLE "/usr/local/share/opencc/")
     set(OPENCC_DATA_PATH "/usr/local/share/opencc/" CACHE PATH "opencc's data path")
@@ -163,7 +165,7 @@ install(CODE "
 # create-dmg is only needed at install time (cmake --install) to produce the
 # .dmg artifact. Keep it optional at configure time so that configure-only
 # flows (e.g. PR build checks) succeed even when the tool is absent.
-find_program(CREATE-DMG "create-dmg" HINTS "/opt/homebrew/bin" "/usr/local/bin")
+find_program(CREATE-DMG "create-dmg" HINTS "/opt/local/bin" "/opt/homebrew/bin" "/usr/local/bin")
 if (CREATE-DMG)
     set(DMG_OUTPUT_NAME "GoldenDict-ng-${CMAKE_PROJECT_VERSION}-Qt${Qt6_VERSION}-macOS-${CMAKE_SYSTEM_PROCESSOR}.dmg")
     install(CODE "
