@@ -112,6 +112,23 @@ jobs:
           else
             echo "Binary not found at $BIN"
           fi
+      - name: Verify macOS 12 compatibility
+        run: |
+          set -euo pipefail
+          APP="./build_dir/redist/GoldenDict-ng.app"
+          fail=0
+          while IFS= read -r -d '' f; do
+            minos=$(vtool -show-build "$f" 2>/dev/null | awk '/minos:/ {print $2; exit}')
+            [ -z "$minos" ] && continue
+            case "$minos" in
+              10.*|11.*|12.*) ;;
+              *)
+                echo "::error::$f requires macOS $minos"
+                fail=1
+                ;;
+            esac
+          done < <(find "$APP/Contents/Frameworks" "$APP/Contents/MacOS" -type f -print0)
+          exit "$fail"
       - name: Verify eb is bundled
         run: |
           set -euo pipefail
