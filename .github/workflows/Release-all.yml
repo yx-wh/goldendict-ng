@@ -48,7 +48,7 @@ jobs:
             sudo port -b -N install "$p" || sudo port -N install "$p"
           done
           sudo mkdir -p /opt/local/include/toml++ /opt/local/lib/pkgconfig
-          curl -fsSL https://github.com/marzer/tomlplusplus/releases/download/v3.4.0/toml.hpp \
+          curl -fsSL https://raw.githubusercontent.com/marzer/tomlplusplus/v3.4.0/toml.hpp \
             | sudo tee /opt/local/include/toml++/toml.hpp >/dev/null
           printf '%s\n' \
             'prefix=/opt/local' \
