@@ -42,22 +42,11 @@ jobs:
         id: macports
       - name: Install dependencies
         run: |
-          sudo port -b -N install \
-            bzip2 \
-            cmake \
-            create-dmg \
-            hunspell \
-            libfmt12 \
-            libogg \
-            libvorbis \
-            lzo2 \
-            lzip \
-            ninja \
-            opencc \
-            pkgconf \
-            xapian-core \
-            xz \
-            zlib
+          for p in \
+            bzip2 create-dmg hunspell libfmt12 libogg libvorbis \
+            lzo2 lzip opencc pkgconf xapian-core xz zlib; do
+            sudo port -b -N install "$p" || sudo port -N install "$p"
+          done
           sudo mkdir -p /opt/local/include/toml++ /opt/local/lib/pkgconfig
           curl -fsSL https://github.com/marzer/tomlplusplus/releases/download/v3.4.0/toml.hpp \
             | sudo tee /opt/local/include/toml++/toml.hpp >/dev/null
