@@ -43,7 +43,7 @@ jobs:
       - name: Install dependencies
         run: |
           for p in \
-            bzip2 create-dmg hunspell icu4c libfmt12 libogg libvorbis \
+            bzip2 create-dmg hunspell icu libfmt12 libogg libvorbis \
             lzo2 lzip meson opencc pkgconf xapian-core xz zlib zstd; do
             sudo port -b -N install "$p" || sudo port -N install "$p"
           done
