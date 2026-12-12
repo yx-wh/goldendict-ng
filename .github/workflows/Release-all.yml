@@ -122,11 +122,12 @@ jobs:
             [ -z "$minos" ] && continue
             case "$minos" in
               10.*|11.*|12.*) ;;
-              *)
-                echo "::error::$f requires macOS $minos"
-                fail=1
-                ;;
+              *) echo "::warning::$f has minos $minos (MacPorts binary)" ;;
             esac
+            if strings "$f" | grep -q '__from_native_exception_pointer'; then
+              echo "::error::$f references a libc++ symbol unavailable on macOS 12"
+              fail=1
+            fi
           done < <(find "$APP/Contents/Frameworks" "$APP/Contents/MacOS" -type f -print0)
           exit "$fail"
       - name: Verify eb is bundled
