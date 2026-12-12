@@ -26,6 +26,12 @@ find_package(PkgConfig REQUIRED)
 set(Optional_Pkgs "")
 if (WITH_ZIM)
     list(APPEND Optional_Pkgs "libzim")
+    # ICU4C comes from MacPorts and is not always pulled into the app bundle
+    # by macdeployqt. Copy it explicitly before install names are rewritten.
+    set(BREW_ICU_ADDITIONAL_DYLIBS
+            "/opt/local/lib/libicudata.dylib"
+            "/opt/local/lib/libicui18n.dylib"
+            "/opt/local/lib/libicuuc.dylib")
 endif ()
 if (WITH_FFMPEG_PLAYER)
     list(APPEND Optional_Pkgs "libavcodec;libavformat;libavutil;libswresample")
